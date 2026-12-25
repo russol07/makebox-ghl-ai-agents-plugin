@@ -1,0 +1,576 @@
+<!doctype html>
+<meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width,initial-scale=1"
+/><title>AI Agents</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --a: #5b21b6;
+    --bg: light-dark(#fff, #1c1c1b);
+    --ink: light-dark(#1a1917, #f2f1ee);
+    --mute: light-dark(#66635d, #b3b0a9);
+    --line: light-dark(#e3e0d9, #3b3a38);
+    --soft: light-dark(#f7f6f3, #282726);
+    --d: light-dark(#5b21b6, #c4b5fd);
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--ink);
+    font:
+      15px/1.5 system-ui,
+      sans-serif;
+  }
+  main {
+    max-width: 760px;
+    margin: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  h1 {
+    font-size: 19px;
+    line-height: 1.3;
+    margin: 0 0 4px;
+  }
+  h2 {
+    font-size: 15px;
+    line-height: 1.35;
+    margin: 0;
+  }
+  p {
+    margin: 0;
+  }
+  .m {
+    color: var(--mute);
+    font-size: 14px;
+  }
+  .r {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  button {
+    font:
+      600 15px system-ui,
+      sans-serif;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  button.go {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  button[aria-pressed="true"] {
+    border-color: var(--d);
+    box-shadow: inset 0 0 0 1px var(--d);
+  }
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 3px solid var(--d);
+    outline-offset: 2px;
+  }
+  .t {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: 14px;
+  }
+  .t b {
+    font-weight: 500;
+    color: var(--mute);
+    font-size: 12px;
+    margin-left: 6px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 90px;
+    margin-top: 12px;
+    padding: 10px;
+    font:
+      14px/1.5 system-ui,
+      sans-serif;
+    color: inherit;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .hd {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .hd svg {
+    flex: 0 0 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: block;
+  }
+  .sw {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 4px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 4px;
+    margin-top: 16px;
+  }
+  .sw button {
+    border: 0;
+    padding: 6px 8px;
+    border-radius: 9px;
+    line-height: 1.25;
+  }
+  .sw button[aria-pressed="true"] {
+    background: var(--d);
+    color: var(--bg);
+    box-shadow: none;
+  }
+  .hi {
+    margin-top: 10px;
+    font-weight: 600;
+  }
+  .fx {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin: 12px 0 0;
+  }
+  .fx div {
+    font-size: 14px;
+  }
+  .fx dt {
+    display: inline;
+    color: var(--mute);
+  }
+  .fx dd {
+    display: inline;
+    margin: 0 0 0 6px;
+  }
+  .gr {
+    display: grid;
+    gap: 18px;
+    margin-top: 18px;
+  }
+  @media (min-width: 640px) {
+    .gr {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .b {
+    border-left: 3px solid var(--line);
+    padding: 2px 0 2px 12px;
+    margin-top: 12px;
+  }
+  .b.on {
+    border-color: var(--d);
+    background: var(--soft);
+  }
+  .b label {
+    font-weight: 600;
+    font-size: 14px;
+    display: block;
+  }
+  .b em {
+    font-style: normal;
+    font-weight: 400;
+    color: var(--d);
+    margin-left: 8px;
+  }
+  .b textarea {
+    field-sizing: content;
+    min-height: 44px;
+    margin-top: 4px;
+    resize: vertical;
+    background: var(--bg);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .ph {
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 14px 12px;
+    background: var(--soft);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .q {
+    align-self: flex-start;
+    max-width: 86%;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 4px 14px 14px 14px;
+    padding: 8px 12px;
+  }
+  .a {
+    align-self: flex-end;
+    max-width: 90%;
+    text-align: left;
+    font-weight: 400;
+    line-height: 1.45;
+    border-radius: 14px 4px 14px 14px;
+    padding: 8px 12px;
+    border: 1px solid var(--a);
+    background: var(--a);
+    color: #fff;
+    overflow-wrap: anywhere;
+  }
+  .a small {
+    display: block;
+    font-size: 12px;
+    margin-top: 4px;
+    opacity: 0.9;
+  }
+  .a.df {
+    background: var(--bg);
+    color: var(--ink);
+    border: 2px dashed var(--d);
+  }
+  .a.no {
+    background: none;
+    color: var(--mute);
+    border: 1px dashed var(--mute);
+  }
+  #nx {
+    margin-top: 18px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  #nx p {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  #nx div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  #nx button {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    padding: 8px 14px;
+    border-radius: 12px 12px 12px 4px;
+    background: var(--soft);
+  }
+</style>
+<main>
+  <div class="hd">
+    <svg viewBox="0 0 512 512" aria-hidden="true">
+      <rect width="512" height="512" fill="#5B21B6" />
+      <g fill="#fff">
+        <circle cx="256" cy="88" r="30" />
+        <path d="M243 100h26v60h-26z" />
+        <rect x="104" y="150" width="304" height="250" rx="72" />
+      </g>
+      <g fill="#5B21B6">
+        <circle cx="192" cy="252" r="32" />
+        <circle cx="320" cy="252" r="32" />
+      </g>
+      <path
+        d="M196 326c34 30 86 30 120 0"
+        fill="none"
+        stroke="#5B21B6"
+        stroke-width="24"
+        stroke-linecap="round"
+      />
+    </svg>
+    <div>
+      <h1 id="ti"></h1>
+      <p class="m" id="su"></p>
+    </div>
+  </div>
+  <div class="sw" id="sw" role="group"></div>
+  <p class="hi" id="hi" aria-live="polite"></p>
+  <dl class="fx" id="fx"></dl>
+  <div class="gr">
+    <section>
+      <h2 id="bh"></h2>
+      <div id="bl"></div>
+    </section>
+    <section>
+      <h2 id="ch"></h2>
+      <p class="m" id="cn"></p>
+      <div class="ph" id="ph"></div>
+    </section>
+  </div>
+  <div class="r" id="act"></div>
+  <p class="m" id="say" role="status" style="margin-top: 10px"></p>
+</main>
+<script>
+  {
+    const D = /*DATA*/ {
+      "agent": {
+        "id": "ag1",
+        "name": "Bella",
+        "about": "Chat agent of Riverside Dental. Answers questions and books first visits."
+      },
+      "mode": "suggestive",
+      "gapBlock": "b3",
+      "modes": [
+        {
+          "id": "off",
+          "name": "Off",
+          "look": "silent",
+          "text": "Bella is silent. Your team answers."
+        },
+        {
+          "id": "suggestive",
+          "name": "Suggests",
+          "look": "draft",
+          "text": "Bella writes a draft. A person checks it and presses send."
+        },
+        {
+          "id": "auto-pilot",
+          "name": "Answers by itself",
+          "look": "sent",
+          "text": "Bella answers real customers at once, without asking you."
+        }
+      ],
+      "facts": [
+        ["Channels", "SMS, web chat"],
+        ["Hours", "Mon to Fri, 9:00 to 18:00"],
+        ["Books in", "First visit"]
+      ],
+      "blocks": [
+        {
+          "id": "b1",
+          "name": "Goal",
+          "text": "Book a first visit."
+        },
+        {
+          "id": "b2",
+          "name": "Tone",
+          "text": "Warm and short. One question at a time."
+        },
+        {
+          "id": "b3",
+          "name": "Facts",
+          "text": "Cleaning from 95. Whitening from 240. Closed on Sunday. Free parking behind the building."
+        },
+        {
+          "id": "b4",
+          "name": "Limits",
+          "text": "No medical advice. No discounts. Offer only times from the calendar."
+        },
+        {
+          "id": "b5",
+          "name": "When a person takes over",
+          "text": "Strong pain, a complaint, or when the customer asks for a person."
+        }
+      ],
+      "chat": [
+        {
+          "q": "How much is a cleaning?",
+          "a": "A cleaning starts at 95. Would you like to come this week or next week?",
+          "from": "b3"
+        },
+        {
+          "q": "My tooth hurts a lot, what should I take?",
+          "a": "I am sorry to hear that. I will ask our team to call you now. What is the best number?",
+          "from": "b5"
+        },
+        {
+          "q": "Do you take my insurance?",
+          "a": null,
+          "from": null
+        }
+      ],
+      "labels": {
+        "next": "Ask next",
+        "note": "Nothing in your CRM changes until you confirm in the chat.",
+        "sent": "Your choice is in the message box. Send it to continue.",
+        "copied": "Copied. Paste it into the chat.",
+        "copyThis": "Copy this text into the chat.",
+        "none": "not set",
+        "blocks": "Instructions",
+        "edited": "edited",
+        "chat": "Sample chat",
+        "chatNote": "Written by Claude from the instructions. Tap an answer to see where it comes from.",
+        "from": "From",
+        "draft": "Draft, waits for your team",
+        "silent": "No answer. Your team writes here.",
+        "gap": "The instructions do not say. Add this fact.",
+        "modeNow": "Now",
+        "use": "Send my choice to the chat",
+        "change": "Change the agent",
+        "mode": "Mode",
+        "nothing": "Choose another mode or edit a text first.",
+        "check": "Check real answers",
+        "checkAsk": "Check the real answers of"
+      },
+      "next": [
+        "Write instructions for a chat agent for my dental office. I will tell you the facts.",
+        "Why did the bot tell a customer that we are open on Sunday?",
+        "What else can you do in my GoHighLevel?"
+      ]
+    } /*END*/;
+    const $ = (s) => document.querySelector(s),
+      el = (t, c, x) => {
+        const e = document.createElement(t);
+        if (c) e.className = c;
+        if (x != null) e.textContent = x;
+        return e;
+      },
+      n = (v) => (v == null ? "–" : Number(v).toLocaleString());
+    const send = async (t, only) => {
+      const s = $("#say");
+      if (!only && typeof sendPrompt === "function") {
+        sendPrompt(t);
+        s.textContent = D.labels.sent;
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(t);
+        s.textContent = D.labels.copied;
+      } catch {
+        let a = $("#cp");
+        if (!a) {
+          a = el("textarea");
+          a.id = "cp";
+          a.setAttribute("aria-label", D.labels.copyThis);
+          s.after(a);
+        }
+        a.value = t;
+        a.select();
+        s.textContent = D.labels.copyThis;
+      }
+    };
+    const btn = (x, f, go) => {
+      const b = el("button", go ? "go" : "", x);
+      b.type = "button";
+      b.onclick = f;
+      return b;
+    };
+    const L = D.labels,
+      g = D.agent,
+      B = D.blocks.map((b) => ({ ...b, old: b.text })),
+      M = (i) => D.modes.find((m) => m.id === i) || D.modes[0];
+    let md = D.mode,
+      hot = null;
+    $("#ti").textContent = g.name;
+    $("#su").textContent = g.about;
+    $("#bh").textContent = L.blocks;
+    $("#ch").textContent = L.chat;
+    $("#cn").textContent = L.chatNote;
+    $("#sw").setAttribute("aria-label", L.mode);
+    (D.facts || []).forEach((f) => {
+      const d = el("div");
+      d.append(el("dt", "", f[0]), el("dd", "", f[1] ?? L.none));
+      $("#fx").append(d);
+    });
+    B.forEach((b) => {
+      const s = el("div", "b"),
+        l = el("label", "", b.name),
+        e = el("em"),
+        a = el("textarea");
+      a.id = "t-" + b.id;
+      l.htmlFor = a.id;
+      a.value = b.text || "";
+      a.rows = 2;
+      a.oninput = () => {
+        b.text = a.value;
+        e.textContent = b.text.trim() !== (b.old || "").trim() ? L.edited : "";
+      };
+      l.append(e);
+      s.append(l, a);
+      b.s = s;
+      b.a = a;
+      $("#bl").append(s);
+    });
+    const show = (i) => {
+      hot = i;
+      B.forEach((b) => b.s.classList.toggle("on", b.id === i));
+      const b = B.find((x) => x.id === i);
+      if (b) {
+        b.s.scrollIntoView({ block: "nearest" });
+        b.a.focus({ preventScroll: true });
+      }
+    };
+    const draw = () => {
+      const m = M(md);
+      $("#sw").replaceChildren(
+        ...D.modes.map((x) => {
+          const b = btn(x.name, () => {
+            md = x.id;
+            draw();
+            $("#sw [aria-pressed=true]").focus();
+          });
+          b.setAttribute("aria-pressed", x.id === md);
+          return b;
+        })
+      );
+      $("#hi").textContent = (md === D.mode ? L.modeNow + ": " : "") + m.text;
+      $("#ph").replaceChildren(
+        ...D.chat.flatMap((c) => {
+          const q = el("div", "q", c.q),
+            src = B.find((b) => b.id === c.from);
+          if (m.look === "silent") return [q, el("div", "a no", L.silent)];
+          const a = el("button", "a" + (c.a == null ? " no" : m.look === "draft" ? " df" : ""), c.a ?? L.gap);
+          a.type = "button";
+          a.onclick = () => show(c.from || (B.find((b) => b.id === D.gapBlock) || B[2] || B[0]).id);
+          if (c.a != null)
+            a.append(
+              el(
+                "small",
+                "",
+                (m.look === "draft" ? L.draft + " · " : "") + (src ? L.from + ": " + src.name : "")
+              )
+            );
+          return [q, a];
+        })
+      );
+    };
+    $("#act").append(
+      btn(
+        L.use,
+        () => {
+          const o = [];
+          if (md !== D.mode) o.push(L.mode + ": " + M(D.mode).name + " → " + M(md).name);
+          B.forEach((b) => {
+            if ((b.text || "").trim() !== (b.old || "").trim())
+              o.push(b.name + ": " + (b.text.trim() || L.none));
+          });
+          o.length
+            ? send(L.change + " " + g.name + " [" + g.id + "]\n" + o.join("\n"))
+            : ($("#say").textContent = L.nothing);
+        },
+        1
+      ),
+      btn(L.check, () => send(L.checkAsk + " " + g.name + " [" + g.id + "]"))
+    );
+    draw();
+    $("#say").textContent = D.labels.note;
+    {
+      const N = (D.next || []).filter(Boolean).slice(0, 4);
+      if (N.length) {
+        const x = el("div"),
+          r = el("div");
+        x.id = "nx";
+        N.forEach((t) => r.append(btn(t, () => send(t))));
+        x.append(el("p", "", D.labels.next), r);
+        $("main").append(x);
+      }
+    }
+  }
+</script>
